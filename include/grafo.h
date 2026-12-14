@@ -1,0 +1,45 @@
+// NOME: Murilo Antonio de Oliveira Amatti. NroUSP: 17150041
+// NOME: Vitor Quirino Machado. NroUSP: 16904644
+
+#ifndef GRAPH_H
+#define GRAPH_H
+
+#include <stdio.h>
+#include "register_header.h"
+
+// Representa uma aresta na lista de adjacências de um vértice
+typedef struct Aresta {
+    int idPoPsConectado;
+    double velocidadeGbps;
+    struct Aresta *prox;
+} Aresta;
+
+// Representa um vértice (PoP) no vetor principal do grafo
+typedef struct {
+    int idPoPs;
+    char *nomePoPs;
+    char *nomePais;
+    char siglaPais[5];
+    Aresta *adj;
+} Vertice;
+
+// Representa o grafo não direcionado ponderado em listas de adjacências
+typedef struct {
+    Vertice *vertices;
+    int numVertices;
+    int capacidade;
+} Grafo;
+
+// Constrói o grafo em memória a partir dos arquivos binários ordenados
+Grafo *construir_grafo(const char *arqPoPs, const char *campo1, const char *arqConecta, const char *campo2);
+
+// Busca o índice de um vértice no vetor pelo seu idPoPs
+int buscar_indice_vertice(const Grafo *g, int idPoPs);
+
+// Libera toda a memória alocada pelo grafo
+void destruir_grafo(Grafo *g);
+
+// Executa a funcionalidade [17]
+void grafo(const char *arqPoPs, const char *campo1, const char *arqConecta, const char *campo2);
+
+#endif

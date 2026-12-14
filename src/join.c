@@ -156,7 +156,7 @@ static int lerProximoConecta(FILE *fp, RegistroConecta *reg) {
  *   arqConecta - nome do arquivo binario ordenado de conectaPoPs
  *   campo2     - nome do campo de juncao em arqConecta ("idPoPs")
  */
-void funcionalidade16(const char *arqPoPs, const char *campo1, const char *arqConecta, const char *campo2) {
+void join(const char *arqPoPs, const char *campo1, const char *arqConecta, const char *campo2) {
     if (strcmp(campo1, "idPoPs") != 0 || strcmp(campo2, "idPoPs") != 0) {
         printf("Falha no processamento do arquivo.\n");
         return;

@@ -6,6 +6,8 @@
 #include <string.h>
 
 #include "../include/order.h"
+#include "../include/join.h"
+#include "../include/grafo.h"
 
 #define BUFFER 512
 
@@ -38,11 +40,13 @@ int main()
             break;
 
         case 16: // 16 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2
-            //sscanf(buffer, "%d %s %s %s %s", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
+            sscanf(buffer, "%d %s %s %s %s", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
+            join(arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
             break;
 
         case 17: // 17 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2
-            //sscanf(buffer, "%d %s %s %s %s", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
+            sscanf(buffer, "%d %s %s %s %s", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
+            grafo(arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
             break;
 
         case 18: // 18 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2
