@@ -5,23 +5,19 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../include/table.h"
-#include "../include/select.h"
-#include "../include/index.h"
-#include "../include/delete.h"
-#include "../include/insert.h"
-#include "../include/update.h"
-
+#include "../include/order.h"
 
 #define BUFFER 512
 
 int main()
 {
     char buffer[BUFFER];
-    char arquivoEntrada[BUFFER];
-    char arquivoSaida[BUFFER];
-    char arquivoIndice[BUFFER];
-    int func_option, n;
+    char arquivoEntrada1[BUFFER];
+    char arquivoEntrada2[BUFFER];
+    char arquivoOrdenado[BUFFER];
+    char nomeCampo1[BUFFER];
+    char nomeCampo2[BUFFER];
+    int func_option, tipoArquivo, n;
 
     // Lê a linha de comando inicial da entrada padrão
     if (fgets(buffer, sizeof(buffer), stdin) == NULL)
@@ -36,39 +32,31 @@ int main()
 
     switch (func_option)
     {
-        case 8: // 8 arquivoEntrada.csv arquivoSaida.bin[cite: 8]
-            sscanf(buffer, "%d %s %s", &func_option, arquivoEntrada, arquivoSaida);
-            create_table(arquivoEntrada, arquivoSaida);
+        case 15: // 15 arquivoEntrada.bin tipoArquivo arquivoOrdenado.bin n
+            sscanf(buffer, "%d %s %d %s %d", &func_option, arquivoEntrada1, &tipoArquivo, arquivoOrdenado, &n);
+            order(arquivoEntrada1, tipoArquivo, arquivoOrdenado, n);
             break;
 
-        case 9: // 9 arquivoEntrada.bin arquivoIndicePrimario.bin[cite: 9]
-            sscanf(buffer, "%d %s %s", &func_option, arquivoEntrada, arquivoIndice);
-            create_index(arquivoEntrada, arquivoIndice);
+        case 16: // 16 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2
+            //sscanf(buffer, "%d %s %s %s %s", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
             break;
 
-        case 10: // 10 arquivoEntrada.bin[cite: 11]
-            sscanf(buffer, "%d %s", &func_option, arquivoEntrada);
-            select_table(arquivoEntrada);
+        case 17: // 17 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2
+            //sscanf(buffer, "%d %s %s %s %s", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
             break;
 
-        case 11: // 11 arquivoEntrada.bin arquivoIndicePrimario.bin n[cite: 13]
-            sscanf(buffer, "%d %s %s %d", &func_option, arquivoEntrada, arquivoIndice, &n);
-            select_where(arquivoEntrada, arquivoIndice, n);
+        case 18: // 18 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2
+            //sscanf(buffer, "%d %s %s %s %s", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
             break;
 
-        case 12: // 12 arquivoEntrada.bin arquivoIndicePrimario.bin n[cite: 16]
-            sscanf(buffer, "%d %s %s %d", &func_option, arquivoEntrada, arquivoIndice, &n);
-            delete_register(arquivoEntrada, arquivoIndice, n);
+        case 19: // 19 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2 n
+            //sscanf(buffer, "%d %s %s %s %s %d", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, &n);
+
             break;
 
-        case 13: // 13 arquivoEntrada.bin arquivoIndicePrimario.bin n[cite: 18]
-            sscanf(buffer, "%d %s %s %d", &func_option, arquivoEntrada, arquivoIndice, &n);
-            insert_into(arquivoEntrada, arquivoIndice, n);
-            break;
+        case 20: // 20 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2 n
+            //sscanf(buffer, "%d %s %s %s %s %d", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, &n);
 
-        case 14: // 14 arquivoEntrada.bin arquivoIndicePrimario.bin n[cite: 20]
-            sscanf(buffer, "%d %s %s %d", &func_option, arquivoEntrada, arquivoIndice, &n);
-            update_register(arquivoEntrada, arquivoIndice, n);
             break;
 
         default:

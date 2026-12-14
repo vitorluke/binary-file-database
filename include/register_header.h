@@ -7,8 +7,29 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 
-// Struct do cabeçalho do arquivo PoPs
+#include "fornecidas.h"
+
+//Struct do Cabeçalho do trabalho 1
+typedef struct {
+    char status;
+    int topoPilha;
+    int proxRRN;
+    int nroRegRem;
+    int nroPares;
+} Header1;
+//Struct do Registro do trabalho 1
+typedef struct {
+    char removido;
+    int encadeamentoPilha;
+    int idPoPs;
+    int idPopsConectado;
+    int velocidade;
+    char unidadeMedida;
+} Register1;
+
+// Struct do cabeçalho do arquivo PoPs do trabalho 2
 typedef struct {
     char status;
     int64_t topoLista;// O Tipo int64_t é um tipo de dado inteiro
@@ -16,9 +37,9 @@ typedef struct {
     int64_t proxByteOffset;
     int nroRegRem;
     int nroPoPs;
-} Header;
+} Header2;
 
-// Struct de um registro do arquivo PoPs
+// Struct de um registro do arquivo PoPs do trabalho 2
 typedef struct {
     char removido;
     int tamanhoRegistro;
@@ -29,16 +50,18 @@ typedef struct {
 
     char *nomePoPs;
     char *nomePais;
-} Register;
+} Register2;
 
-void read_header(Header *cabecalho, FILE *arquivo);
-int read_register(Register *registro, FILE *arquivo);
+void read_header1(Header1 *cabecalho, FILE *arquivo);
+void read_register1(Register1 *registro, FILE *arquivo);
 
+void read_header2(Header2 *cabecalho, FILE *arquivo);
+int read_register2(Register2 *registro, FILE *arquivo);
 
-// Estrutura auxiliar para armazenar uma entrada do arquivo de índice primário (12 bytes)
-typedef struct {
-    int idPoPs;         // Chave primária de busca (4 bytes)
-    int64_t byteoffset; // Byte offset do registro no arquivo de dados (8 bytes)
-} IndexEntry;
+void write_header1(Header1 *cabecalho, FILE *arquivo);
+void write_register1(Register1 *registro, FILE *arquivo);
+
+void write_header2(Header2 *cabecalho, FILE *arquivo);
+void write_register2(Register2 *registro, FILE *arquivo);
 
 #endif

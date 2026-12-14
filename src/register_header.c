@@ -2,8 +2,7 @@
 // NOME: Vitor Quirino Machado. NroUSP: 16904644
 
 #include "../include/register_header.h"
-#include <stdlib.h>
-#include <stdio.h>
+
 
 //Função para ler o campo de tamanho variavel delimitador por PIPE('|')
 char *read_string(FILE *arquivo)
@@ -26,8 +25,35 @@ char *read_string(FILE *arquivo)
     return texto;//Retorna a string no fim da função
 }
 
-//Função de leitura de cabeçalho
-void read_header(Header *cabecalho, FILE *arquivo)
+//Função de leitura de cabeçalho do trabalho 1
+void read_header1(Header1 *cabecalho, FILE *arquivo){
+    fread(&cabecalho->status, sizeof(cabecalho->status),1,arquivo);
+    fread(&cabecalho->topoPilha,sizeof(cabecalho->topoPilha),1,arquivo);
+    fread(&cabecalho->proxRRN,sizeof(cabecalho->proxRRN),1,arquivo);
+    fread(&cabecalho->nroRegRem,sizeof(cabecalho->nroRegRem),1,arquivo);
+    fread(&cabecalho->nroPares,sizeof(cabecalho->nroPares),1,arquivo);
+}
+
+//Função de leitura de registro do trabalho 1
+void read_register1(Register1 *registro, FILE *arquivo){
+    fread(&registro->removido,sizeof(registro->removido),1,arquivo);
+    fread(&registro->encadeamentoPilha,sizeof(registro->encadeamentoPilha),1,arquivo);
+    fread(&registro->idPoPs,sizeof(registro->idPoPs),1,arquivo);
+    fread(&registro->idPopsConectado,sizeof(registro->idPopsConectado),1,arquivo);
+    fread(&registro->velocidade,sizeof(registro->velocidade),1,arquivo);
+    fread(&registro->unidadeMedida,sizeof(registro->unidadeMedida),1,arquivo);
+}
+
+
+
+
+
+
+
+
+
+//Função de leitura de cabeçalho do trabalho 2
+void read_header2(Header2 *cabecalho, FILE *arquivo)
 {
     fread(&cabecalho->status, sizeof(char), 1, arquivo);
     fread(&cabecalho->topoLista, sizeof(int64_t), 1, arquivo);
@@ -36,8 +62,8 @@ void read_header(Header *cabecalho, FILE *arquivo)
     fread(&cabecalho->nroPoPs, sizeof(int), 1, arquivo);
 }
 
-//Função de leitura de registro
-int read_register(Register *registro, FILE *arquivo)
+//Função de leitura de registro do trabalho 2
+int read_register2(Register2 *registro, FILE *arquivo)
 {
     if (fread(&registro->removido, sizeof(char), 1, arquivo) != 1){
         return 0;
@@ -80,3 +106,48 @@ int read_register(Register *registro, FILE *arquivo)
     return 1;
 }
 
+
+void write_header1(Header1 *cabecalho, FILE *arquivo) {
+    fwrite(&cabecalho->status, sizeof(cabecalho->status), 1, arquivo);
+    fwrite(&cabecalho->topoPilha, sizeof(cabecalho->topoPilha), 1, arquivo);
+    fwrite(&cabecalho->proxRRN, sizeof(cabecalho->proxRRN), 1, arquivo);
+    fwrite(&cabecalho->nroRegRem, sizeof(cabecalho->nroRegRem), 1, arquivo);
+    fwrite(&cabecalho->nroPares, sizeof(cabecalho->nroPares), 1, arquivo);
+}
+
+void write_register1(Register1 *registro, FILE *arquivo) {
+    fwrite(&registro->removido, sizeof(registro->removido), 1, arquivo);
+    fwrite(&registro->encadeamentoPilha, sizeof(registro->encadeamentoPilha), 1, arquivo);
+    fwrite(&registro->idPoPs, sizeof(registro->idPoPs), 1, arquivo);
+    fwrite(&registro->idPopsConectado, sizeof(registro->idPopsConectado), 1, arquivo);
+    fwrite(&registro->velocidade, sizeof(registro->velocidade), 1, arquivo);
+    fwrite(&registro->unidadeMedida, sizeof(registro->unidadeMedida), 1, arquivo);
+}
+
+void write_header2(Header2 *cabecalho, FILE *arquivo) {
+    fwrite(&cabecalho->status, sizeof(char), 1, arquivo);
+    fwrite(&cabecalho->topoLista, sizeof(int64_t), 1, arquivo);
+    fwrite(&cabecalho->proxByteOffset, sizeof(int64_t), 1, arquivo);
+    fwrite(&cabecalho->nroRegRem, sizeof(int), 1, arquivo);
+    fwrite(&cabecalho->nroPoPs, sizeof(int), 1, arquivo);
+}
+
+void write_register2(Register2 *registro, FILE *arquivo) {
+    char delimitador = '|';
+    size_t tamNomePoPs = (registro->nomePoPs != NULL) ? strlen(registro->nomePoPs) : 0;
+    size_t tamNomePais = (registro->nomePais != NULL) ? strlen(registro->nomePais) : 0;
+
+    fwrite(&registro->removido, sizeof(char), 1, arquivo);
+    fwrite(&registro->tamanhoRegistro, sizeof(int), 1, arquivo);
+    fwrite(&registro->encadeamentoLista, sizeof(int64_t), 1, arquivo);
+    fwrite(&registro->idPoPs, sizeof(int), 1, arquivo);
+    fwrite(registro->siglaPais, sizeof(char), 2, arquivo);
+
+    if (tamNomePoPs > 0)
+        fwrite(registro->nomePoPs, sizeof(char), tamNomePoPs, arquivo);
+    fwrite(&delimitador, sizeof(char), 1, arquivo);
+
+    if (tamNomePais > 0)
+        fwrite(registro->nomePais, sizeof(char), tamNomePais, arquivo);
+    fwrite(&delimitador, sizeof(char), 1, arquivo);
+}
