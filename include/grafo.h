@@ -42,4 +42,7 @@ void destruir_grafo(Grafo *g);
 // Executa a funcionalidade [17]
 void grafo(const char *arqPoPs, const char *campo1, const char *arqConecta, const char *campo2);
 
+// Executa a funcionalidade [18]: conta a quantidade de ciclos simples no grafo
+void contaCiclo(const char *arqPoPs, const char *campo1, const char *arqConecta, const char *campo2);
+
 #endif

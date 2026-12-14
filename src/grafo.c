@@ -273,3 +273,186 @@ void grafo(const char *arqPoPs, const char *campo1, const char *arqConecta, cons
 
     destruir_grafo(g);
 }
+
+
+
+
+/* ======================== FUNCIONALIDADE contaCiclo ================================= */
+
+
+//Converte as listas de adjacências (baseadas em idPoPs) para listas de índices do vetor de vértices
+static int montar_adjacencia_indices(const Grafo *g, int ***adjOut, int **grauOut) {
+    int n = g->numVertices;
+    int **adj = calloc((size_t)n, sizeof(int *));
+    int *grau = calloc((size_t)n, sizeof(int));
+
+    if (adj == NULL || grau == NULL) {
+        free(adj);
+        free(grau);
+        return 0;
+    }
+
+    for (int i = 0; i < n; i++) {
+        int cont = 0;
+        for (Aresta *a = g->vertices[i].adj; a != NULL; a = a->prox) {
+            int vizIdx = buscar_indice_vertice(g, a->idPoPsConectado);
+            if (vizIdx != -1 && vizIdx != i) {
+                cont++;
+            }
+        }
+
+        grau[i] = cont;
+        if (cont > 0) {
+            adj[i] = malloc((size_t)cont * sizeof(int));
+            if (adj[i] == NULL) {
+                for (int k = 0; k < i; k++) free(adj[k]);
+                free(adj);
+                free(grau);
+                return 0;
+            }
+
+            int pos = 0;
+            for (Aresta *a = g->vertices[i].adj; a != NULL; a = a->prox) {
+                int vizIdx = buscar_indice_vertice(g, a->idPoPsConectado);
+                if (vizIdx != -1 && vizIdx != i) {
+                    adj[i][pos++] = vizIdx;
+                }
+            }
+        }
+    }
+
+    *adjOut = adj;
+    *grauOut = grau;
+    return 1;
+}
+
+// Calcula o 2-core do grafo removendo iterativamente vértices com grau < 2
+static unsigned char *calcular_dois_core(int n, int **adj, const int *grau) {
+    unsigned char *ativo = malloc((size_t)n * sizeof(unsigned char));
+    int *grauAtivo = malloc((size_t)n * sizeof(int));
+    int *fila = malloc((size_t)n * sizeof(int));
+
+    if (ativo == NULL || grauAtivo == NULL || fila == NULL) {
+        free(ativo);
+        free(grauAtivo);
+        free(fila);
+        return NULL;
+    }
+
+    int ini = 0, fim = 0;
+    for (int i = 0; i < n; i++) {
+        grauAtivo[i] = grau[i];
+        if (grauAtivo[i] < 2) {
+            ativo[i] = 0;
+            fila[fim++] = i;
+        } else {
+            ativo[i] = 1;
+        }
+    }
+
+    while (ini < fim) {
+        int u = fila[ini++];
+        for (int i = 0; i < grau[u]; i++) {
+            int v = adj[u][i];
+            if (ativo[v]) {
+                grauAtivo[v]--;
+                if (grauAtivo[v] < 2) {
+                    ativo[v] = 0;
+                    fila[fim++] = v;
+                }
+            }
+        }
+    }
+
+    free(grauAtivo);
+    free(fila);
+    return ativo;
+}
+
+
+// Busca em profundidade com backtracking para enumerar todos os ciclos simples cujo menor índice de vértice seja 'inicio'.
+static void dfs_ciclos_simples(int **adj, const int *grau, const unsigned char *ativo,
+            unsigned char *visitado, int inicio, int atual, int profundidade, long long *totalCiclos) {
+    for (int i = 0; i < grau[atual]; i++) {
+        int viz = adj[atual][i];
+
+        // Descarta vértices fora do 2-core ou com índice menor que a origem
+        if (!ativo[viz] || viz < inicio) {
+            continue;
+        }
+
+        if (viz == inicio) {
+            // Exige ao menos 3 vértices para não contar ida e volta na mesma aresta
+            if (profundidade >= 3) {
+                (*totalCiclos)++;
+            }
+        } else if (!visitado[viz]) {
+            visitado[viz] = 1;
+            dfs_ciclos_simples(adj, grau, ativo, visitado, inicio, viz, profundidade + 1, totalCiclos);
+            visitado[viz] = 0;
+        }
+    }
+}
+
+
+// Executa a funcionalidade [18]: determina e exibe a quantidade de ciclos simples existentes no grafo não direcionado.
+void contaCiclo(const char *arqPoPs, const char *campo1, const char *arqConecta, const char *campo2) {
+    Grafo *g = construir_grafo(arqPoPs, campo1, arqConecta, campo2);
+
+    if (g == NULL) {
+        printf("Falha na execução da funcionalidade.\n");
+        return;
+    }
+
+    int n = g->numVertices;
+    if (n < 3) {
+        printf("Quantidade de ciclos: 0\n");
+        destruir_grafo(g);
+        return;
+    }
+
+    int **adj = NULL;
+    int *grau = NULL;
+    if (!montar_adjacencia_indices(g, &adj, &grau)) {
+        destruir_grafo(g);
+        printf("Falha na execução da funcionalidade.\n");
+        return;
+    }
+
+    unsigned char *ativo = calcular_dois_core(n, adj, grau);
+    unsigned char *visitado = calloc((size_t)n, sizeof(unsigned char));
+
+    if (ativo == NULL || visitado == NULL) {
+        for (int i = 0; i < n; i++) free(adj[i]);
+        free(adj);
+        free(grau);
+        free(ativo);
+        free(visitado);
+        destruir_grafo(g);
+        printf("Falha na execução da funcionalidade.\n");
+        return;
+    }
+
+    long long totalCiclos = 0;
+    for (int inicio = 0; inicio < n; inicio++) {
+        if (!ativo[inicio]) {
+            continue;
+        }
+
+        visitado[inicio] = 1;
+        dfs_ciclos_simples(adj, grau, ativo, visitado, inicio, inicio, 1, &totalCiclos);
+        visitado[inicio] = 0;
+    }
+
+    // Cada ciclo simples em grafo não direcionado é percorrido nos 2 sentidos
+    printf("Quantidade de ciclos: %lld\n", totalCiclos / 2);
+
+    for (int i = 0; i < n; i++) {
+        free(adj[i]);
+    }
+    free(adj);
+    free(grau);
+    free(ativo);
+    free(visitado);
+    destruir_grafo(g);
+}
