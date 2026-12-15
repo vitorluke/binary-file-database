@@ -54,13 +54,14 @@ int main()
             contaCiclo(arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2);
             break;
 
-        case 19: // 19 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2 n
-            //sscanf(buffer, "%d %s %s %s %s %d", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, &n);
-
+        case 19:
+            sscanf(buffer, "%d %s %s %s %s %d", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, &n);
+            fluxoMaximo(arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, n);
             break;
 
-        case 20: // 20 arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2 n
-            //sscanf(buffer, "%d %s %s %s %s %d", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, &n);
+        case 20:
+
+
 
             break;
 

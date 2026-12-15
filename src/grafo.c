@@ -456,3 +456,148 @@ void contaCiclo(const char *arqPoPs, const char *campo1, const char *arqConecta,
     free(visitado);
     destruir_grafo(g);
 }
+
+/* ======================== FUNCIONALIDADE fluxoMaximo [19] =========================== */
+
+// Busca em largura (BFS) na rede residual para encontrar um caminho aumentante
+// entre 'origem' e 'destino'. Retorna o gargalo (capacidade mínima no caminho)
+// ou 0 caso não exista caminho.
+static long long bfs_edmonds_karp(int numVertices, long long **capacidade,
+                                  int origem, int destino, int *pai) {
+    for (int i = 0; i < numVertices; i++) {
+        pai[i] = -1;
+    }
+
+    int *fila = malloc((size_t)numVertices * sizeof(int));
+    if (fila == NULL) {
+        return 0;
+    }
+
+    int ini = 0, fim = 0;
+    fila[fim++] = origem;
+    pai[origem] = -2; // Marca a origem como visitada sem antecessor
+
+    while (ini < fim) {
+        int u = fila[ini++];
+
+        for (int v = 0; v < numVertices; v++) {
+            if (pai[v] == -1 && capacidade[u][v] > 0) {
+                pai[v] = u;
+                if (v == destino) {
+                    // Reconstrói o caminho para achar a capacidade gargalo
+                    long long fluxoCaminho = capacidade[u][v];
+                    int atual = v;
+                    while (atual != origem) {
+                        int ant = pai[atual];
+                        if (capacidade[ant][atual] < fluxoCaminho) {
+                            fluxoCaminho = capacidade[ant][atual];
+                        }
+                        atual = ant;
+                    }
+                    free(fila);
+                    return fluxoCaminho;
+                }
+                fila[fim++] = v;
+            }
+        }
+    }
+
+    free(fila);
+    return 0;
+}
+
+// Calcula o fluxo máximo em Mbps entre 'idxOrigem' e 'idxDestino' usando Edmonds-Karp
+static long long calcular_fluxo_maximo(const Grafo *g, int idxOrigem, int idxDestino) {
+    if (idxOrigem == -1 || idxDestino == -1 || idxOrigem == idxDestino) {
+        return -1;
+    }
+
+    int n = g->numVertices;
+
+    // Aloca a matriz de capacidade residual n x n
+    long long **cap = malloc((size_t)n * sizeof(long long *));
+    int *pai = malloc((size_t)n * sizeof(int));
+    if (cap == NULL || pai == NULL) {
+        free(cap);
+        free(pai);
+        return -1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        cap[i] = calloc((size_t)n, sizeof(long long));
+        if (cap[i] == NULL) {
+            for (int k = 0; k < i; k++) free(cap[k]);
+            free(cap);
+            free(pai);
+            return -1;
+        }
+    }
+
+    // Preenche as capacidades iniciais em Mbps a partir das listas de adjacências
+    for (int u = 0; u < n; u++) {
+        for (Aresta *a = g->vertices[u].adj; a != NULL; a = a->prox) {
+            int v = buscar_indice_vertice(g, a->idPoPsConectado);
+            if (v != -1 && v != u) {
+                long long velMbps = (long long)(a->velocidadeGbps * FATOR_GBPS_MBPS + 0.5);
+                cap[u][v] += velMbps;
+            }
+        }
+    }
+
+    long long fluxoTotal = 0;
+    long long fluxoCaminho = 0;
+
+    // Enquanto existir caminho aumentante na rede residual, atualiza o fluxo
+    while ((fluxoCaminho = bfs_edmonds_karp(n, cap, idxOrigem, idxDestino, pai)) > 0) {
+        fluxoTotal += fluxoCaminho;
+
+        int atual = idxDestino;
+        while (atual != idxOrigem) {
+            int ant = pai[atual];
+            cap[ant][atual] -= fluxoCaminho;
+            cap[atual][ant] += fluxoCaminho;
+            atual = ant;
+        }
+    }
+
+    for (int i = 0; i < n; i++) {
+        free(cap[i]);
+    }
+    free(cap);
+    free(pai);
+
+    return (fluxoTotal > 0) ? fluxoTotal : -1;
+}
+
+// Executa a funcionalidade [19]: lê n consultas (m_i, origem_i, destino_i) e exibe
+// o fluxo máximo em Mbps entre cada par de PoPs.
+void fluxoMaximo(const char *arqPoPs, const char *campo1,
+                 const char *arqConecta, const char *campo2, int n) {
+    Grafo *g = construir_grafo(arqPoPs, campo1, arqConecta, campo2);
+
+    if (g == NULL) {
+        printf("Falha na execução da funcionalidade.\n");
+        return;
+    }
+
+    for (int i = 0; i < n; i++) {
+        int m, idOrigem, idDestino;
+        if (scanf("%d %d %d", &m, &idOrigem, &idDestino) != 3) {
+            destruir_grafo(g);
+            printf("Falha na execução da funcionalidade.\n");
+            return;
+        }
+
+        int idxOrigem = buscar_indice_vertice(g, idOrigem);
+        int idxDestino = buscar_indice_vertice(g, idDestino);
+
+        long long resultado = calcular_fluxo_maximo(g, idxOrigem, idxDestino);
+        if (resultado == -1) {
+            printf("Fluxo máximo entre %d e %d: -1\n", idOrigem, idDestino);
+        } else {
+            printf("Fluxo máximo entre %d e %d: %lld Mbps\n", idOrigem, idDestino, resultado);
+        }
+    }
+
+    destruir_grafo(g);
+}

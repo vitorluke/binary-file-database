@@ -45,4 +45,9 @@ void grafo(const char *arqPoPs, const char *campo1, const char *arqConecta, cons
 // Executa a funcionalidade [18]: conta a quantidade de ciclos simples no grafo
 void contaCiclo(const char *arqPoPs, const char *campo1, const char *arqConecta, const char *campo2);
 
+// Executa a funcionalidade [19]: determina e exibe o fluxo máximo em Mbps
+// entre n pares de PoPs (origem e destino) no grafo não direcionado.
+void fluxoMaximo(const char *arqPoPs, const char *campo1,
+                 const char *arqConecta, const char *campo2, int n);
+
 #endif
