@@ -601,3 +601,95 @@ void fluxoMaximo(const char *arqPoPs, const char *campo1,
 
     destruir_grafo(g);
 }
+
+/* ======================== FUNCIONALIDADE caminhoMinimoParada [20] ==================== */
+
+/* Executa Dijkstra a partir de idxInicio; vertices inalcancaveis permanecem com -1 */
+static void dijkstra(const Grafo *g, int idxInicio, long long *dist) {
+    int n = g->numVertices;
+    unsigned char *visitado = calloc((size_t)n, sizeof(unsigned char));
+
+    for (int i = 0; i < n; i++) {
+        dist[i] = -1;
+    }
+    dist[idxInicio] = 0;
+
+    for (int passo = 0; passo < n; passo++) {
+        int u = -1;
+
+        for (int i = 0; i < n; i++) {
+            if (!visitado[i] && dist[i] != -1 && (u == -1 || dist[i] < dist[u])) {
+                u = i;
+            }
+        }
+
+        if (u == -1) {
+            break;
+        }
+
+        visitado[u] = 1;
+
+        for (Aresta *a = g->vertices[u].adj; a != NULL; a = a->prox) {
+            int v = buscar_indice_vertice(g, a->idPoPsConectado);
+            if (v != -1 && !visitado[v]) {
+                long long pesoMbps = (long long)(a->velocidadeGbps * FATOR_GBPS_MBPS + 0.5);
+                if (dist[v] == -1 || dist[u] + pesoMbps < dist[v]) {
+                    dist[v] = dist[u] + pesoMbps;
+                }
+            }
+        }
+    }
+
+    free(visitado);
+}
+
+void caminhoMinimoParada(const char *arqPoPs, const char *campo1,
+                         const char *arqConecta, const char *campo2, int n) {
+    Grafo *g = construir_grafo(arqPoPs, campo1, arqConecta, campo2);
+
+    if (g == NULL) {
+        printf("Falha na execução da funcionalidade.\n");
+        return;
+    }
+
+    long long *dist = malloc((size_t)g->numVertices * sizeof(long long));
+    if (dist == NULL) {
+        destruir_grafo(g);
+        printf("Falha na execução da funcionalidade.\n");
+        return;
+    }
+
+    for (int i = 0; i < n; i++) {
+        int m, idOrigem, idDestino, idParada;
+        if (scanf("%d %d %d %d", &m, &idOrigem, &idDestino, &idParada) != 4) {
+            free(dist);
+            destruir_grafo(g);
+            printf("Falha na execução da funcionalidade.\n");
+            return;
+        }
+
+        int idxOrigem = buscar_indice_vertice(g, idOrigem);
+        int idxDestino = buscar_indice_vertice(g, idDestino);
+        int idxParada = buscar_indice_vertice(g, idParada);
+
+        if (idxOrigem == -1 || idxDestino == -1 || idxParada == -1) {
+            printf("Comprimento do caminho entre %d e %d parando em %d: -1\n",
+                   idOrigem, idDestino, idParada);
+            continue;
+        }
+
+        dijkstra(g, idxParada, dist);
+
+        if (dist[idxOrigem] == -1 || dist[idxDestino] == -1) {
+            printf("Comprimento do caminho entre %d e %d parando em %d: -1\n",
+                   idOrigem, idDestino, idParada);
+        } else {
+            long long totalMbps = dist[idxOrigem] + dist[idxDestino];
+            printf("Comprimento do caminho entre %d e %d parando em %d: %lld Mbps\n",
+                   idOrigem, idDestino, idParada, totalMbps);
+        }
+    }
+
+    free(dist);
+    destruir_grafo(g);
+}

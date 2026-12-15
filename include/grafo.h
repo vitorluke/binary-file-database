@@ -50,4 +50,11 @@ void contaCiclo(const char *arqPoPs, const char *campo1, const char *arqConecta,
 void fluxoMaximo(const char *arqPoPs, const char *campo1,
                  const char *arqConecta, const char *campo2, int n);
 
+// Executa a funcionalidade [20]: determina e exibe o comprimento do caminho mínimo
+// em Mbps entre origem e destino passando obrigatoriamente por um PoP de parada.
+void caminhoMinimoParada(const char *arqPoPs, const char *campo1,
+                         const char *arqConecta, const char *campo2, int n);
+
+
+
 #endif
