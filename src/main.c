@@ -60,7 +60,8 @@ int main()
             break;
 
         case 20:
-
+            sscanf(buffer, "%d %s %s %s %s %d", &func_option, arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, &n);
+            caminhoMinimoParada(arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, n);
 
 
             break;
